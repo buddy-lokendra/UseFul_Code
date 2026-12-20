@@ -1,0 +1,50 @@
+import os
+import re
+
+# Current directory
+current_dir = os.getcwd()
+
+# Get all PDF files
+pdf_files = [
+    file for file in os.listdir(current_dir)
+    if file.lower().endswith(".pdf")
+]
+
+# Extract Day number
+def get_day_number(filename):
+    match = re.search(r"Day_(\d+)", filename, re.IGNORECASE)
+
+    if match:
+        return int(match.group(1))
+
+    return float("inf")
+
+# Sort according to Day number
+pdf_files.sort(key=get_day_number)
+
+# Step 1: Temporary rename
+import uuid
+
+temp_files = []
+
+for file in pdf_files:
+    old_path = os.path.join(current_dir, file)
+
+    temp_name = f"temp_{uuid.uuid4().hex}.tmp"
+    temp_path = os.path.join(current_dir, temp_name)
+
+    os.rename(old_path, temp_path)
+
+    temp_files.append((file, temp_path))
+
+# Step 2: Rename sequentially
+for index, (old_name, temp_path) in enumerate(temp_files):
+
+    new_name = f"{index:02d}.pdf"
+    new_path = os.path.join(current_dir, new_name)
+
+    os.rename(temp_path, new_path)
+
+    print(f"{old_name} -> {new_name}")
+
+print("\nAll PDF files renamed successfully!")
